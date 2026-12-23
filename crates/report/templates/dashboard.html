@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block body %}
+<h1>Dashboard</h1>
+<p class="muted">Where the evidence comes from, how it moves over time, and what was rejected.</p>
+
+{% if d.warnings %}
+<div class="panel" style="border-color:var(--warn); margin-top:14px">
+  <strong>Run warnings</strong>
+  <ul class="tight small">{% for w in d.warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<h2>Category heatmap</h2>
+<div class="panel">{{ heatmap_svg|safe }}<p class="muted small" style="margin-bottom:0">Supporting evidence units by category and platform within the analysis window.</p></div>
+
+<h2>Trend lines (top {{ d.top|length }})</h2>
+<div class="panel">
+  {{ trend_svg|safe }}
+  <ul class="tight small" style="margin-top:8px">
+  {% for o in d.top %}<li><span style="color:var(--c{{ loop.index }})">■</span> #{{ o.rank }} <a href="opportunity/{{ o.cluster_id }}.html">{{ o.narrative.title }}</a></li>{% endfor %}
+  </ul>
+</div>
+
+<h2>Source coverage</h2>
+<div class="panel">
+  {{ coverage_svg|safe }}
+  <div class="table-wrap"><table style="margin-top:10px">
+    <tr><th>Source</th><th class="num">Raw items</th><th class="num">Supporting</th><th class="num">Disconfirming</th><th class="num">Fetched this run</th><th class="num">New</th><th>Status</th></tr>
+    {% for c in d.coverage %}
+    <tr><td>{{ c.source|platform_label }}</td><td class="num">{{ c.raw_items }}</td><td class="num">{{ c.supporting_units }}</td><td class="num">{{ c.disconfirming_units }}</td>
+        <td class="num">{% if c.fetched_this_run is not none %}{{ c.fetched_this_run }}{% else %}–{% endif %}</td>
+        <td class="num">{% if c.new_this_run is not none %}{{ c.new_this_run }}{% else %}–{% endif %}</td>
+        <td class="small">{% if c.error %}<span class="badge bad">error</span> {{ c.error[:160] }}{% elif c.fetched_this_run is not none %}ok{% else %}<span class="muted">not fetched</span>{% endif %}</td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+
+<h2 id="rejected">Rejected this week ({{ d.rejected_this_week|length }})</h2>
+<div class="panel">
+{% if d.rejected_this_week %}
+  <div class="table-wrap"><table>
+    <tr><th>Date</th><th>Candidate</th><th class="num">Score</th><th>Why it was rejected</th></tr>
+    {% for r in d.rejected_this_week %}
+    <tr><td class="small">{{ r.created_at|date }}</td><td>{{ r.label }}</td>
+        <td class="num">{% if r.total is not none %}{{ r.total|fmt1 }}{% else %}–{% endif %}</td><td class="small">{{ r.reason }}</td></tr>
+    {% endfor %}
+  </table></div>
+{% else %}
+  <p class="muted" style="margin:0">Nothing was rejected this week.</p>
+{% endif %}
+</div>
+
+<h2>All scored clusters ({{ d.clusters|length }})</h2>
+<div class="panel table-wrap">
+  <table id="all">
+    <tr><th>Cluster</th><th>Category</th><th class="num" data-sort="num">Score</th><th class="num" data-sort="num">Before falsification</th><th>Confidence</th><th class="num" data-sort="num">Evidence</th><th>Trend</th><th>Status</th></tr>
+    {% for c in d.clusters %}
+    <tr><td>{% if c.status == "top" %}<a href="opportunity/{{ c.cluster_id }}.html">{{ c.label }}</a>{% else %}{{ c.label }}{% endif %}</td>
+        <td class="small">{{ c.category|pretty }}</td><td class="num">{{ c.total|fmt1 }}</td><td class="num muted">{{ c.total_before_deductions|fmt1 }}</td>
+        <td><span class="badge {{ c.confidence }}">{{ c.confidence }}</span></td><td class="num">{{ c.supporting_count }}</td>
+        <td>{{ sparks[loop.index0]|safe }}</td><td class="small">{{ c.status }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<script src="data.js"></script>
+<script>
+// Click a numeric column header to sort (data is local; no server needed).
+document.querySelectorAll('#all th[data-sort]').forEach(function (th, _) {
+  th.style.cursor = 'pointer';
+  th.addEventListener('click', function () {
+    var table = th.closest('table');
+    var idx = Array.prototype.indexOf.call(th.parentNode.children, th);
+    var rows = Array.prototype.slice.call(table.querySelectorAll('tr')).slice(1);
+    var dir = th.dataset.dir === 'desc' ? 1 : -1;
+    th.dataset.dir = dir === 1 ? 'asc' : 'desc';
+    rows.sort(function (a, b) {
+      return dir * (parseFloat(a.children[idx].textContent) - parseFloat(b.children[idx].textContent));
+    });
+    rows.forEach(function (r) { table.appendChild(r); });
+  });
+});
+</script>
+{% endblock %}

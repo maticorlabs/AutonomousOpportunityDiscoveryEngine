@@ -1,0 +1,29 @@
+[package]
+name = "aode"
+version.workspace = true
+edition.workspace = true
+description = "Autonomous Opportunity Discovery Engine – CLI, nightly scheduler and API"
+
+[features]
+default = ["fastembed"]
+fastembed = ["aode-pipeline/fastembed"]
+
+[dependencies]
+aode-domain.workspace = true
+aode-store.workspace = true
+aode-ingest.workspace = true
+aode-report.workspace = true
+aode-pipeline.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+clap.workspace = true
+axum = "0.8"
+tower-http = { version = "0.6", features = ["fs", "trace"] }
+apalis = "0.6"
+apalis-cron = "0.6"
+dotenvy = "0.15"

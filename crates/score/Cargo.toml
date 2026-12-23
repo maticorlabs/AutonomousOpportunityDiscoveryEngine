@@ -1,0 +1,13 @@
+[package]
+name = "aode-score"
+version.workspace = true
+edition.workspace = true
+description = "Pure, deterministic scoring of opportunity clusters from Evidence Unit fields."
+
+[dependencies]
+aode-domain.workspace = true
+chrono.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

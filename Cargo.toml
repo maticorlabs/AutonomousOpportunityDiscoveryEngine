@@ -1,0 +1,54 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/domain",
+    "crates/score",
+    "crates/store",
+    "crates/ingest",
+    "crates/extract",
+    "crates/cluster",
+    "crates/falsify",
+    "crates/report",
+    "crates/pipeline",
+    "apps/aode",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "UNLICENSED"
+
+[workspace.dependencies]
+aode-domain = { path = "crates/domain" }
+aode-score = { path = "crates/score" }
+aode-store = { path = "crates/store" }
+aode-ingest = { path = "crates/ingest" }
+aode-extract = { path = "crates/extract" }
+# fastembed is opt-in per crate; the `aode` binary enables it by default.
+aode-cluster = { path = "crates/cluster", default-features = false }
+aode-falsify = { path = "crates/falsify" }
+aode-report = { path = "crates/report" }
+aode-pipeline = { path = "crates/pipeline", default-features = false }
+
+anyhow = "1"
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+chrono = { version = "0.4", default-features = false, features = ["clock", "serde", "std"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "sync", "signal"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "gzip"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+sha2 = "0.10"
+hex = "0.4"
+regex = "1"
+once_cell = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+urlencoding = "2"
+html-escape = "0.2"
+minijinja = { version = "2", features = ["loader"] }
+clap = { version = "4", features = ["derive"] }
+
+[profile.dev.package."*"]
+opt-level = 2

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}#{{ o.rank }} {{ o.narrative.title }}{% endblock %}
+{% block body %}
+<p class="small"><a href="../index.html">← All opportunities</a></p>
+<div class="card" style="grid-template-columns: 1fr auto">
+  <div>
+    <h1>#{{ o.rank }} · {{ o.narrative.title }}</h1>
+    <div class="chips">
+      <span class="badge {{ o.score.confidence }}">{{ o.score.confidence }} confidence</span>
+      <span class="badge">{{ o.category|pretty }}</span>
+      {% for p in o.score.platforms %}<span class="badge">{{ p|platform_label }}</span>{% endfor %}
+      <span class="badge">{{ o.score.supporting_count }} supporting · {{ o.score.disconfirming_count }} disconfirming</span>
+    </div>
+    <p class="muted">“{{ o.label }}”</p>
+  </div>
+  <div class="big">{{ o.score.total|fmt1 }}<br><small>/ 100{% if o.score.deductions %} (was {{ o.score.total_before_deductions|fmt1 }}){% endif %}</small></div>
+</div>
+
+<div class="panel">
+  <p style="margin-top:0">{{ o.narrative.summary }}</p>
+  <p class="muted small" style="margin-bottom:0">Keywords: {{ o.keywords|join(", ") }} · Cluster <code>{{ o.cluster_id }}</code></p>
+</div>
+
+<h2>Score breakdown</h2>
+<div class="panel">
+  {{ score_svg|safe }}
+  <p class="muted small">Blue bars show each dimension's final value. Hatched segments are points removed by falsification signals.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Dimension</th><th class="num">Base</th><th class="num">Final</th><th>How it was computed</th></tr>
+    {% for dim in o.score.dimensions %}
+    <tr><td>{{ dim.dimension|dim_label }}</td><td class="num">{{ dim.base|fmt2 }}</td>
+        <td class="num">{% if dim.value < dim.base %}<strong style="color:var(--bad)">{{ dim.value|fmt2 }}</strong>{% else %}{{ dim.value|fmt2 }}{% endif %}</td>
+        <td class="small">{{ dim.rationale }}</td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+
+<h2>Disconfirming signals</h2>
+<div class="panel">
+{% if o.score.deductions %}
+  <div class="table-wrap"><table>
+    <tr><th>Dimension</th><th class="num">Deducted</th><th>Reason</th><th>Evidence</th></tr>
+    {% for x in o.score.deductions %}
+    <tr><td>{{ x.dimension|dim_label }}</td><td class="num">−{{ x.applied|fmt2 }}{% if x.applied < x.amount %} <span class="muted small">(of {{ x.amount|fmt2 }}, capped)</span>{% endif %}</td>
+        <td>{{ x.reason }}</td><td><a href="#{{ x.evidence_unit_id }}"><code>{{ x.evidence_unit_id }}</code></a></td></tr>
+    {% endfor %}
+  </table></div>
+{% else %}
+  <p style="margin:0" class="muted">No falsification check found a disconfirming signal strong enough to deduct points. Treat this as an absence of evidence, not as proof.</p>
+{% endif %}
+{% if o.disconfirming %}
+  <h3 style="margin-top:18px">Disconfirming evidence</h3>
+  {% for e in o.disconfirming %}
+  <blockquote class="dis" id="{{ e.id }}">{{ e.quote }}
+    <div class="src">{{ e.platform_label }} · {{ e.channel }} · {{ e.created_at|date }}{% if e.url %} · <a href="{{ e.url }}" target="_blank" rel="noopener">source</a>{% endif %} · <code>{{ e.id }}</code></div>
+  </blockquote>
+  {% endfor %}
+{% endif %}
+</div>
+
+<div class="two" style="margin-top:14px">
+  <div>
+    <h2 style="margin-top:22px">What would need to be true</h2>
+    <div class="panel"><ul class="tight">{% for a in o.assumptions %}<li>{{ a }}</li>{% endfor %}</ul></div>
+  </div>
+  <div>
+    <h2 style="margin-top:22px">Weekly mention trend</h2>
+    <div class="panel">{{ spark_svg|safe }}<p class="muted small" style="margin-bottom:0">Supporting evidence per week, oldest to newest: {{ o.weekly_series|join(" · ") }}</p></div>
+  </div>
+</div>
+
+<div class="two">
+  <div>
+    <h2>Suggested MVP scope</h2>
+    <div class="panel"><ul class="tight">{% for m in o.narrative.mvp_scope %}<li>{{ m }}</li>{% endfor %}</ul></div>
+  </div>
+  <div>
+    <h2>Suggested validation steps</h2>
+    <div class="panel"><ul class="tight">{% for v in o.narrative.validation_steps %}<li>{{ v }}</li>{% endfor %}</ul></div>
+  </div>
+</div>
+<p class="muted small">Prose written by: {{ o.narrative.author }}. Numbers above come from the scoring engine only.</p>
+
+<h2>Competitors found</h2>
+<div class="panel">
+{% if o.competitors %}
+  <div class="table-wrap"><table>
+    <tr><th>Product</th><th>Source</th><th class="num">Rating</th><th class="num">Ratings / stars</th><th>Notes</th></tr>
+    {% for c in o.competitors %}
+    <tr><td><a href="{{ c.url }}" target="_blank" rel="noopener">{{ c.name }}</a></td><td>{{ c.source|platform_label }}</td>
+        <td class="num">{% if c.rating %}{{ c.rating|fmt1 }}{% else %}–{% endif %}</td>
+        <td class="num">{% if c.rating_count %}{{ c.rating_count }}{% else %}–{% endif %}</td>
+        <td class="small muted">{{ (c.description or "")[:140] }}</td></tr>
+    {% endfor %}
+  </table></div>
+{% else %}
+  <p style="margin:0" class="muted">The automated searches (App Store, Product Hunt and GitHub) found no matching products.</p>
+{% endif %}
+</div>
+
+<h2>Evidence ({{ o.supporting|length }})</h2>
+{% for e in o.supporting %}
+<blockquote id="{{ e.id }}">{{ e.quote }}
+  <div class="src">{{ e.platform_label }} · {{ e.channel }} · {{ e.created_at|date }} · intensity {{ e.intensity }}/5{% if e.wtp_mentioned %} · <strong>mentions paying</strong>{% endif %}
+  · <a href="{{ e.url }}" target="_blank" rel="noopener">source</a> · <code>{{ e.id }}</code> · {{ e.extractor }}</div>
+</blockquote>
+{% endfor %}
+{% endblock %}

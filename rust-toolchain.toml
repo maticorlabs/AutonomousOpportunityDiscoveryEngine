@@ -1,0 +1,4 @@
+[toolchain]
+# MSVC toolchain: the GNU toolchain needs gcc, which isn't installed here,
+# while Visual Studio Build Tools 2022 + Windows SDK are.
+channel = "stable-x86_64-pc-windows-msvc"

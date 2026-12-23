@@ -1,0 +1,17 @@
+[package]
+name = "aode-extract"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+aode-domain.workspace = true
+aode-store.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+tokio.workspace = true
+reqwest.workspace = true
+regex.workspace = true
+once_cell.workspace = true
+tracing.workspace = true

@@ -1,0 +1,25 @@
+[package]
+name = "aode-pipeline"
+version.workspace = true
+edition.workspace = true
+
+[features]
+default = ["fastembed"]
+fastembed = ["aode-cluster/fastembed"]
+
+[dependencies]
+aode-domain.workspace = true
+aode-score.workspace = true
+aode-store.workspace = true
+aode-ingest.workspace = true
+aode-extract.workspace = true
+aode-cluster.workspace = true
+aode-falsify.workspace = true
+aode-report.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+chrono.workspace = true
+tokio.workspace = true
+tracing.workspace = true

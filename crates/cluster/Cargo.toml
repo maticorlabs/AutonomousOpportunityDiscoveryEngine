@@ -1,0 +1,22 @@
+[package]
+name = "aode-cluster"
+version.workspace = true
+edition.workspace = true
+
+[features]
+default = ["fastembed"]
+# Local ONNX sentence embeddings (bge-small). Disable to build without ONNX
+# Runtime; the TF-IDF embedder is used instead.
+fastembed = ["dep:fastembed"]
+
+[dependencies]
+aode-domain.workspace = true
+aode-store.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+regex.workspace = true
+once_cell.workspace = true
+sha2.workspace = true
+fastembed = { version = "4", optional = true }

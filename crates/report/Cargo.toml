@@ -1,0 +1,14 @@
+[package]
+name = "aode-report"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+aode-domain.workspace = true
+aode-score.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+minijinja.workspace = true
+html-escape.workspace = true

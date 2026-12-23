@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Opportunity Report{% endblock %} · {{ d.date }}</title>
+<style>
+:root {
+  --bg: #f7f7f5; --panel: #ffffff; --fg: #1d1f23; --muted: #646a73; --line: #e3e4e0;
+  --track: #ecedea; --accent: #2f6fde; --on-accent: #ffffff; --bad: #c2410c; --bad-bg: #fde7dc;
+  --good: #15803d; --good-bg: #dcfce7; --warn-bg: #fef3c7; --warn: #92400e;
+  --c1: #2f6fde; --c2: #c2410c; --c3: #15803d; --c4: #7c3aed; --c5: #b45309;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121316; --panel: #1b1d21; --fg: #e8e9eb; --muted: #9aa0a8; --line: #2c2f35;
+    --track: #2a2d33; --accent: #6b9cff; --on-accent: #0b1020; --bad: #fb923c; --bad-bg: #3b2418;
+    --good: #4ade80; --good-bg: #183323; --warn-bg: #3a2f12; --warn: #fbbf24;
+    --c1: #6b9cff; --c2: #fb923c; --c3: #4ade80; --c4: #c4a5ff; --c5: #fbbf24;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+header.top { background: var(--panel); border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; padding-top: 14px; padding-bottom: 14px; }
+header.top .brand { font-weight: 700; letter-spacing: -0.01em; }
+header.top nav { display: flex; gap: 16px; font-size: 14px; }
+header.top nav a.on { color: var(--fg); font-weight: 600; }
+header.top .meta { margin-left: auto; color: var(--muted); font-size: 13px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+main.wrap { padding-top: 28px; padding-bottom: 60px; }
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.02em; }
+h2 { font-size: 19px; margin: 36px 0 12px; letter-spacing: -0.01em; }
+h3 { font-size: 16px; margin: 0 0 6px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+.grid { display: grid; gap: 14px; }
+.tiles { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.tile .n { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.tile .l { color: var(--muted); font-size: 13px; }
+.card { display: grid; grid-template-columns: 64px 1fr auto; gap: 18px; align-items: start; }
+.card + .card { margin-top: 14px; }
+.rank { font-size: 30px; font-weight: 800; color: var(--muted); line-height: 1; }
+.big { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; text-align: right; }
+.big small { font-size: 14px; font-weight: 500; color: var(--muted); }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--track); color: var(--fg); margin-right: 4px; }
+.badge.HIGH { background: var(--good-bg); color: var(--good); }
+.badge.MEDIUM { background: var(--warn-bg); color: var(--warn); }
+.badge.LOW { background: var(--bad-bg); color: var(--bad); }
+.badge.bad { background: var(--bad-bg); color: var(--bad); }
+.chips { margin: 6px 0; }
+.ded { margin-top: 8px; font-size: 13px; color: var(--bad); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.03em; cursor: default; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.table-wrap { overflow-x: auto; }
+blockquote { margin: 0; padding: 12px 16px; border-left: 3px solid var(--accent); background: var(--panel); border-radius: 0 10px 10px 0; }
+blockquote.dis { border-left-color: var(--bad); }
+blockquote + blockquote { margin-top: 10px; }
+blockquote .src { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+ul.tight { margin: 0; padding-left: 20px; } ul.tight li + li { margin-top: 4px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+code { font-size: 12px; background: var(--track); padding: 1px 5px; border-radius: 4px; }
+svg.chart text { font-family: inherit; }
+footer { color: var(--muted); font-size: 12.5px; margin-top: 48px; border-top: 1px solid var(--line); padding-top: 16px; }
+@media (max-width: 720px) {
+  .card { grid-template-columns: 1fr; }
+  .big { text-align: left; }
+  .two { grid-template-columns: 1fr; }
+  header.top .meta { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="brand">Opportunity Engine</span>
+  <nav>
+    <a href="{{ root }}/index.html" {% if page == "index" %}class="on"{% endif %}>Top opportunities</a>
+    <a href="{{ root }}/dashboard.html" {% if page == "dashboard" %}class="on"{% endif %}>Dashboard</a>
+    <a href="{{ root }}/data.json">data.json</a>
+  </nav>
+  <span class="meta">{{ d.date }} · run <code>{{ d.run_id }}</code></span>
+</div></header>
+<main class="wrap">
+{% block body %}{% endblock %}
+<footer>
+  Scores are computed in Rust from Evidence Unit fields using scoring model v{{ d.scoring_version }}. No score is produced by an LLM.
+  Weights: {% for k, v in d.weights|items %}{{ k }}={{ v }}{% if not loop.last %}, {% endif %}{% endfor %}.
+  Falsification signals deduct from individual dimensions before the total is computed, and every deduction cites its evidence unit.
+  Generated {{ d.generated_at }}.
+</footer>
+</main>
+</body>
+</html>

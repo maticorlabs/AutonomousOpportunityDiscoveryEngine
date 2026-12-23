@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Top opportunities{% endblock %}
+{% block body %}
+<h1>Top opportunities</h1>
+<p class="muted">Pain points found automatically across {{ d.coverage|selectattr("raw_items")|list|length }} sources, scored on nine dimensions and checked against evidence that would disprove them.</p>
+
+<div class="grid tiles" style="margin-top:18px">
+  <div class="panel tile"><div class="n">{{ d.stats.raw_items_in_window }}</div><div class="l">items scanned ({{ d.stats.window_days }} days)</div></div>
+  <div class="panel tile"><div class="n">{{ d.stats.supporting_evidence }}</div><div class="l">evidence units</div></div>
+  <div class="panel tile"><div class="n">{{ d.stats.clusters }}</div><div class="l">pain clusters</div></div>
+  <div class="panel tile"><div class="n">{{ d.stats.scored }}</div><div class="l">scored</div></div>
+  <div class="panel tile"><div class="n">{{ d.stats.rejected }}</div><div class="l">rejected this run</div></div>
+  <div class="panel tile"><div class="n">{{ d.stats.deductions_applied }}</div><div class="l">falsification deductions</div></div>
+</div>
+
+<h2>Executive summary</h2>
+<div class="panel">
+{% if d.top %}
+  <p style="margin-top:0">The leading opportunity is <strong>{{ d.top[0].narrative.title }}</strong>, scoring
+  <strong>{{ d.top[0].score.total|fmt1 }}/100</strong> with {{ d.top[0].score.confidence }} confidence.
+  It is backed by {{ d.top[0].score.supporting_count }} evidence units from
+  {% for p in d.top[0].score.platforms %}{{ p|platform_label }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+  <p>{{ d.top[0].narrative.summary }}</p>
+  <p class="muted small" style="margin-bottom:0">{{ d.stats.rejected }} candidate clusters were rejected this run, mostly because their evidence came from a single platform, there was too little of it, or falsification signals removed too many points. See the <a href="dashboard.html#rejected">dashboard</a>.</p>
+{% else %}
+  <p style="margin:0">No cluster passed the cross-platform gate in this run. The candidates are listed on the <a href="dashboard.html#rejected">dashboard</a>.</p>
+{% endif %}
+</div>
+
+<h2>Ranked top {{ d.top|length }}</h2>
+{% for o in d.top %}
+<div class="panel card">
+  <div class="rank">#{{ o.rank }}</div>
+  <div>
+    <h3><a href="opportunity/{{ o.cluster_id }}.html">{{ o.narrative.title }}</a></h3>
+    <div class="chips">
+      <span class="badge {{ o.score.confidence }}">{{ o.score.confidence }} confidence</span>
+      <span class="badge">{{ o.category|pretty }}</span>
+      {% for p in o.score.platforms %}<span class="badge">{{ p|platform_label }}</span>{% endfor %}
+      <span class="badge">{{ o.score.supporting_count }} evidence</span>
+    </div>
+    <p class="muted small" style="margin:4px 0 10px">“{{ o.label }}”</p>
+    {{ top_svgs[loop.index0]|safe }}
+    {% if o.score.deductions %}
+    <div class="ded">▼ {{ (o.score.total_before_deductions - o.score.total)|fmt1 }} points removed by {{ o.score.deductions|length }} disconfirming signal{% if o.score.deductions|length != 1 %}s{% endif %}: {{ o.score.deductions[0].reason }}{% if o.score.deductions|length > 1 %} (+{{ o.score.deductions|length - 1 }} more){% endif %}</div>
+    {% endif %}
+  </div>
+  <div class="big">{{ o.score.total|fmt1 }}<br><small>/ 100</small></div>
+</div>
+{% endfor %}
+{% endblock %}

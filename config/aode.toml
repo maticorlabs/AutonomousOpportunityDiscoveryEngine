@@ -1,0 +1,135 @@
+database_path = "data/aode.db"
+reports_dir = "reports"
+analysis_window_days = 56
+llm_prose = true
+
+[weights]
+pain_intensity = 1.0
+recurrence = 1.0
+cross_platform_validation = 1.0
+wtp_signal = 1.0
+status_quo_cost = 1.0
+competition_gap = 1.0
+trend_direction = 1.0
+build_feasibility = 1.0
+distribution_feasibility = 1.0
+
+[scoring]
+trend_weeks = 8
+min_trend_weeks_with_data = 3
+competitor_rating_threshold = 4.0
+min_competitor_ratings = 20
+oss_star_threshold = 500
+max_deduction_per_dimension = 6.0
+
+[ranking]
+top_n = 5
+min_platforms = 2
+min_supporting = 3
+min_total_score = 35.0
+
+[ingest]
+user_agent = "aode/0.1 (autonomous opportunity discovery; local research tool)"
+lookback_days = 7
+backfill_days = 56
+
+[ingest.hn]
+enabled = true
+queries = [
+    "i wish there was",
+    "is there a tool",
+    "is there an app",
+    "frustrated with",
+    "looking for a tool",
+    "would pay for",
+    "hate using",
+    "alternative to",
+    "pain point",
+    "so tedious",
+    "still manually",
+    "waste hours",
+]
+hits_per_page = 100
+max_pages_per_query = 3
+include_front_page = true
+include_ask_hn = true
+
+[ingest.reddit]
+enabled = true
+max_pages_per_sub = 3
+comment_posts_per_sub = 8
+request_delay_ms = 2000
+
+[[ingest.reddit.subreddits]]
+name = "SaaS"
+enabled = true
+
+[[ingest.reddit.subreddits]]
+name = "SomebodyMakeThis"
+enabled = true
+
+[[ingest.reddit.subreddits]]
+name = "startups"
+enabled = true
+
+[[ingest.reddit.subreddits]]
+name = "AppIdeas"
+enabled = true
+
+[[ingest.reddit.subreddits]]
+name = "androidapps"
+enabled = false
+
+[[ingest.reddit.subreddits]]
+name = "macapps"
+enabled = false
+
+[[ingest.reddit.subreddits]]
+name = "healthIT"
+enabled = false
+
+[[ingest.reddit.subreddits]]
+name = "RealEstateTechnology"
+enabled = false
+
+[ingest.product_hunt]
+enabled = true
+posts_per_page = 20
+max_pages = 5
+comments_per_post = 20
+
+[extract]
+mode = "ollama"
+ollama_url = "http://localhost:11434"
+model = "qwen2.5:7b"
+max_llm_items_per_run = 40
+max_input_chars = 1500
+request_timeout_secs = 600
+min_prefilter_score = 1
+rules_min_score = 2
+
+[cluster]
+embedder = "fastembed"
+model_cache_dir = "data/models"
+threshold_fastembed = 0.68
+threshold_tfidf = 0.25
+merge_margin = 0.029999999329447746
+refine_iterations = 3
+min_cluster_size = 3
+
+[falsify]
+enabled = true
+app_store = true
+github = true
+product_hunt_launches = true
+max_clusters = 25
+min_keyword_overlap = 2
+declining_threshold = -0.05
+request_delay_ms = 1500
+app_store_country = "us"
+
+[schedule]
+cron = "0 0 0 * * *"
+
+[api]
+bind = "127.0.0.1:8787"
